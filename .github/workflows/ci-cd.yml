@@ -2,7 +2,7 @@ name: Valient Laundry CI/CD Pipeline
 
 on: 
   push: 
-    branches: [ main, dev, develop, feature/\* ] 
+    branches: [ main, dev, develop, feature/* ] 
   pull_request: 
     branches: [ main, dev, develop ] 
     
