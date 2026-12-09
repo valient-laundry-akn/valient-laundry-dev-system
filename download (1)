@@ -1,0 +1,15 @@
+# Python
+__pycache__/ 
+*.py[cod] 
+*.env 
+.env
+.env.*
+!.env.example
+!backend/.env.staging.example
+
+# VS Code 
+.vscode/ 
+
+# OS Files 
+.DS_Store
+Thumbs.db
