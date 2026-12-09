@@ -1,0 +1,5 @@
+supabase>=2.0,<3.0
+python-dotenv
+httpx>=0.26,<0.29
+streamlit>=1.50,<2.0
+pillow>=10.0
