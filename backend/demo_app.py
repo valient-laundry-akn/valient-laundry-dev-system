@@ -10,6 +10,10 @@ from postgrest.exceptions import APIError
 from streamlit.errors import StreamlitSecretNotFoundError
 from supabase_auth.errors import AuthApiError
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from backend.demo_config import (
     STAGING_SUPABASE_URL,
     get_demo_config_value,
@@ -17,7 +21,6 @@ from backend.demo_config import (
 )
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LOGO_PATH = PROJECT_ROOT / "backend" / "assets" / "valient-logo.jpeg"
 load_dotenv(PROJECT_ROOT / ".env.staging", override=True)
 
