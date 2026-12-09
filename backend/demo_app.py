@@ -6,14 +6,33 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 from postgrest.exceptions import APIError
+from streamlit.errors import StreamlitSecretNotFoundError
 from supabase_auth.errors import AuthApiError
 
-from backend.demo_config import STAGING_SUPABASE_URL, is_staging_supabase_url
+from backend.demo_config import (
+    STAGING_SUPABASE_URL,
+    get_demo_config_value,
+    is_staging_supabase_url,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LOGO_PATH = PROJECT_ROOT / "backend" / "assets" / "valient-logo.jpeg"
 load_dotenv(PROJECT_ROOT / ".env.staging", override=True)
+
+try:
+    cloud_secrets = dict(st.secrets)
+except StreamlitSecretNotFoundError:
+    cloud_secrets = {}
+
+for setting_name in (
+    "SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_ANON_KEY",
+):
+    setting_value = get_demo_config_value(setting_name, os.environ, cloud_secrets)
+    if setting_value:
+        os.environ[setting_name] = setting_value
 
 st.set_page_config(page_title="Demo Valient Laundry", layout="wide")
 st.markdown(
@@ -209,11 +228,11 @@ st.markdown(
         100% { opacity: 0; }
     }
     [data-testid="InputInstructions"] span {
-        color: inherit !important;
-        font-size: 0 !important;
+        display: none !important;
     }
-    [data-testid="InputInstructions"] span::after {
+    [data-testid="InputInstructions"]::after {
         content: "Tekan Enter untuk melanjutkan";
+        color: inherit !important;
         font-size: 0.875rem !important;
     }
     [data-testid="stTextInput"]:has(input[type="password"]) [data-testid="InputInstructions"] {
@@ -320,9 +339,19 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-supabase_url = os.getenv("SUPABASE_URL", "")
-publishable_key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv(
-    "SUPABASE_ANON_KEY", ""
+supabase_url = get_demo_config_value(
+    "SUPABASE_URL",
+    os.environ,
+    cloud_secrets,
+)
+publishable_key = get_demo_config_value(
+    "SUPABASE_PUBLISHABLE_KEY",
+    os.environ,
+    cloud_secrets,
+) or get_demo_config_value(
+    "SUPABASE_ANON_KEY",
+    os.environ,
+    cloud_secrets,
 )
 
 if not is_staging_supabase_url(supabase_url):
