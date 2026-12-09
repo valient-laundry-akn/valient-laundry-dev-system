@@ -3,6 +3,17 @@
 Python service and Supabase schema for staff dispatch, laundry intake, zone-grouped
 courier tasks, proof photos, and WhatsApp status notifications.
 
+## Team Members & Agile Roles
+
+The project is developed by a three-member team combining Agile project
+management and technical engineering responsibilities.
+
+| Team member | Primary Agile & technical roles | Key project responsibilities |
+|---|---|---|
+| **Naw Pa Saw Htee (Ps)** | Product Owner / Business Analyst | Project Charter, Business Process Document (As-Is / To-Be), Stakeholder Map, MoSCoW Product Backlog and User Stories, Acceptance Criteria, and Sprint Scope Approval. |
+| **Ade Samuel Mayhola Youwe (Sam)** | Development Lead + QA / UAT Lead | GitHub repository setup and branching strategy, backend service development (`dispatch_service.py`), automated unit testing (`test_dispatch.py`), testing scenario matrix, and prototype integration. |
+| **Kyaw Zaw Lin (Ben)** | Scrum Master / Project Coordinator + DevOps / Release Coordinator | Agile task board management, milestone planning, System Architecture overview, GitHub Actions CI/CD pipeline (`ci.yml`), release documentation, and deployment evidence. |
+
 ## Database setup
 
 - For a brand-new Supabase project, run `database/schema.sql` once in the SQL Editor.
