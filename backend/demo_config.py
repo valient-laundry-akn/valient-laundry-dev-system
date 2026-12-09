@@ -1,3 +1,6 @@
+from collections.abc import Mapping
+
+
 STAGING_SUPABASE_URL = "https://yyfgjruqmzmwrgxxfvaf.supabase.co"
 
 DEMO_AREA_TO_ZONE = {
@@ -5,6 +8,14 @@ DEMO_AREA_TO_ZONE = {
     "Jababeka II": "Jababeka II",
     "Jababeka III": "Jababeka III",
 }
+
+
+def get_demo_config_value(
+    name: str,
+    environment: Mapping[str, str],
+    secrets: Mapping[str, str],
+) -> str:
+    return environment.get(name) or secrets.get(name, "")
 
 
 def is_staging_supabase_url(url: str | None) -> bool:
