@@ -10,6 +10,7 @@ from backend import dispatch_service
 from backend.demo_config import (
     DEMO_AREA_TO_ZONE,
     STAGING_SUPABASE_URL,
+    get_demo_config_value,
     get_demo_zone_for_area,
     is_staging_supabase_url,
 )
@@ -43,6 +44,25 @@ class TestDispatchService(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "Unknown demo pickup area"):
             get_demo_zone_for_area("Unknown area")
+
+    def test_demo_config_uses_environment_before_streamlit_secrets(self):
+        self.assertEqual(
+            get_demo_config_value(
+                "SUPABASE_URL",
+                {"SUPABASE_URL": "local-url"},
+                {"SUPABASE_URL": "cloud-url"},
+            ),
+            "local-url",
+        )
+        self.assertEqual(
+            get_demo_config_value(
+                "SUPABASE_URL",
+                {},
+                {"SUPABASE_URL": "cloud-url"},
+            ),
+            "cloud-url",
+        )
+        self.assertEqual(get_demo_config_value("SUPABASE_URL", {}, {}), "")
 
     def test_client_uses_publishable_key_and_staff_jwt(self):
         with (
