@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+# Local overrides with real keys (config.js itself only holds the public key)
+web/config.local.js
