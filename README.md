@@ -1,143 +1,72 @@
-# Valient Laundry Dispatch
+﻿# Valient Laundry Smart Dispatch & Priority Logistics System
 
-Python service and Supabase schema for staff dispatch, laundry intake, zone-grouped
-courier tasks, proof photos, and WhatsApp status notifications.
+Centralized web application for **Valient Laundry - Jababeka Branch, Cikarang, Indonesia**, built with **HTML5, CSS3, Bootstrap 5, JavaScript, Leaflet.js (GIS), PHP 8+, and MySQL (PDO)**.
 
-## Team Members & Agile Roles
+## Key Features
 
-The project is developed by a three-member team combining Agile project
-management and technical engineering responsibilities.
+### Admin Portal (Desktop & Tablet)
+- **Operations Dashboard**: Live KPIs (Total Orders, Pending, Active Express, Active Deliveries, Completed), Recent Order Activity, and an interactive **Jababeka GIS Dispatch Map** highlighting Express orders in amber and Regular orders in cyan.
+- **Order & Priority Management**: Create, edit, search, filter, and inspect orders with Express (4h SLA, 17:00 WIB cutoff), Regular (48h SLA), and Next Day (18:00 WIB next day) workflows, plus optional GIS map pin coordinates.
+- **Courier Assignment**: View available couriers and their active workload, assign `PICKUP` and `DELIVERY` tasks by shift date, and prevent duplicate active assignments.
+- **Delivery Monitoring & Proofs**: Monitor live assignment statuses, completed deliveries, and view uploaded Proof-of-Delivery photos with recipient names and notes.
 
-| Team member | Primary Agile & technical roles | Key project responsibilities |
-|---|---|---|
-| **Naw Pa Saw Htee (Ps)** | Product Owner / Business Analyst | Project Charter, Business Process Document (As-Is / To-Be), Stakeholder Map, MoSCoW Product Backlog and User Stories, Acceptance Criteria, and Sprint Scope Approval. |
-| **Ade Samuel Mayhola Youwe (Sam)** | Development Lead + QA / UAT Lead | GitHub repository setup and branching strategy, backend service development (`dispatch_service.py`), automated unit testing (`test_dispatch.py`), testing scenario matrix, and prototype integration. |
-| **Kyaw Zaw Lin (Ben)** | Scrum Master / Project Coordinator + DevOps / Release Coordinator | Agile task board management, milestone planning, System Architecture overview, GitHub Actions CI/CD pipeline (`ci.yml`), release documentation, and deployment evidence. |
+### Courier Portal (Mobile-First)
+- **Courier Dashboard & Task Queue**: Assigned, Pending, and Completed counters; Express tasks visually highlighted and sorted first; interactive **GIS Route Map**.
+- **Task Detail & Actions**: Customer info, address, one-tap **Google Maps** navigation, one-tap **WhatsApp** customer update, and status progression (`Assigned` -> `On the Way` -> `Completed`).
+- **Proof of Delivery**: Upload delivery/pickup photo (JPEG, PNG, WebP up to 10 MB), record recipient name and optional notes.
+- **Delivery History**: Review completed tasks, timestamps, recipient names, and proof photos.
 
-## Database setup
+## Project Structure
 
-- For a brand-new Supabase project, run `database/schema.sql` once in the SQL Editor.
-- This project already ran the earlier schema. For that database, run
-  `database/migrations/20261207_secure_dispatch.sql` once instead. Do not rerun
-  the fresh-install schema on an existing database.
-- The migration enables RLS, removes direct anonymous access, creates a private
-  `delivery-proofs` bucket, and adds staff-only database functions.
-
-Create Admin and Courier accounts in Supabase Auth. Then link each account to a
-staff profile in the SQL Editor:
-
-```sql
-INSERT INTO public.users (auth_user_id, name, phone_number, role)
-SELECT id, 'Staff Name', '+62...', 'Admin'
-FROM auth.users
-WHERE email = 'staff@example.com';
+```text
+valient-laundry-dispatch/
+|-- api/
+|   |-- assign-courier.php
+|   |-- assignments.php
+|   |-- couriers.php
+|   |-- dashboard.php
+|   |-- login.php
+|   |-- logout.php
+|   |-- me.php
+|   |-- monitoring.php
+|   |-- orders.php
+|   |-- update-status.php
+|   +-- upload-proof.php
+|-- assets/
+|-- config/
+|   |-- database.example.php
+|   +-- database.php
+|-- css/
+|   +-- styles.css
+|-- includes/
+|   +-- bootstrap.php
+|-- js/
+|   |-- api.js
+|   +-- app.js
+|-- uploads/
+|   +-- .htaccess
+|-- .htaccess
+|-- database.sql
+|-- index.html
+|-- POSTMAN_TESTING.md
+|-- INFINITYFREE_DEPLOYMENT.md
++-- README.md
 ```
 
-Use `Courier` instead of `Admin` for courier profiles. Customers do not need
-accounts. Keep orders private; do not grant the `anon` role access to order
-tables or functions.
+## Local Setup (XAMPP / PHP + MySQL)
 
-## Local setup
+1. Start **Apache** and **MySQL** in XAMPP Control Panel.
+2. Open **phpMyAdmin** (`http://localhost/phpmyadmin`), create a database named `valient_laundry`, and import `database.sql`.
+3. Copy the project folder into `C:\xampp\htdocs\valient-laundry-dispatch` (or run `php -S localhost:8000` inside the project folder).
+4. If your local MySQL uses a non-empty password, copy `config/database.example.php` to `config/database.local.php` and update the credentials.
+5. Open `http://localhost/valient-laundry-dispatch/` in your browser.
 
-Create `.env` from `.env.example` if you do not already have one, then fill it
-with values from Supabase and Meta. `.env` is ignored by Git.
+### Seeded Staff Accounts (for local testing & demonstration)
+| Role    | Email                         | Password       |
+|---------|-------------------------------|----------------|
+| Admin   | `admin@valientlaundry.local`  | `Admin@1234`   |
+| Courier | `rina@valientlaundry.local`   | `Courier@1234` |
+| Courier | `dodi@valientlaundry.local`   | `Courier@1234` |
 
-```powershell
-Copy-Item .env.example .env
-python -m pip install -r backend/requirements.txt
-python -m unittest discover -s backend -p "test*.py"
-```
+> **Security Note**: Change or delete these default accounts before going live in production.
 
-The service loads the project-root `.env`. Never put Supabase secret/service-role
-keys or Meta access tokens in source code or commit them.
-
-## Demo lokal
-
-Demo ini adalah aplikasi lokal ramah ponsel untuk Admin dan Kurir. Aplikasi
-tidak mengubah atau terhubung ke situs utama, dan hanya berjalan jika alamat
-Supabase yang digunakan adalah proyek uji.
-
-1. Salin `backend/.env.staging.example` ke folder utama dengan nama
-   `.env.staging`.
-2. Isi kunci publik proyek uji di `.env.staging`. Jangan gunakan kunci rahasia
-   atau service-role. Berkas `.env.staging` diabaikan Git.
-3. Pasang dependensi jika diperlukan, lalu jalankan demo:
-
-   ```powershell
-   python -m pip install -r backend/requirements.txt
-   python -m streamlit run backend/demo_app.py
-   ```
-
-4. Buka alamat lokal yang ditampilkan. Masuk dengan akun Admin untuk membuat
-   pesanan contoh dan menugaskan penjemputan, atau akun Kurir untuk melihat
-   tugas serta mencatat proses penjemputan/pengantaran. Pembuatan pesanan perlu
-   dikonfirmasi, hanya tersimpan di proyek uji, dan tidak mengirim pesan WhatsApp.
-   Formulir menggunakan kawasan demo Jababeka I/II/III untuk mengisi zona secara
-   otomatis. Nama tersebut bukan batas wilayah sebenarnya dan tidak memerlukan
-   Google Maps.
-
-Untuk membuka demo dari ponsel, sambungkan ponsel dan komputer ke jaringan Wi-Fi
-tepercaya yang sama, lalu jalankan:
-
-```powershell
-python -m streamlit run backend/demo_app.py --server.address 0.0.0.0
-```
-
-Cari alamat IPv4 komputer dengan `ipconfig`, lalu buka
-`http://<ipv4-komputer>:8501` dari ponsel. Jangan gunakan cara ini di Wi-Fi
-publik, mengaktifkan penerusan port pada router, atau membuka demo ke internet.
-Kurir dapat mengambil foto bukti dengan kamera ponsel atau memilih gambar.
-
-## Alur kerja
-
-Fungsi `sign_in_staff(email, password)` digunakan untuk masuk sebagai Admin
-atau Kurir dan memperoleh token akses. Token tersebut digunakan oleh fungsi
-layanan lainnya.
-
-- Admin menggunakan menu **Pesanan baru** untuk membuat pesanan contoh,
-  **Proses pesanan** untuk mencatat penerimaan di outlet dan menandai pesanan
-  siap diantar, serta **Penugasan** untuk membagikan tugas kepada Kurir.
-- Metode penjemputan dan pengembalian dipilih pada setiap pesanan. Tugas Kurir
-  hanya dibuat jika penjemputan atau pengantaran ditangani Kurir.
-- Batas waktu layanan dimulai saat cucian diterima di outlet. Layanan Ekspres
-  tersedia hingga pukul 17.00 WIB dan memiliki batas waktu empat jam sejak
-  penerimaan. Layanan Reguler memiliki batas waktu 48 jam. Pengantaran layanan
-  Hari berikutnya dapat dimulai pukul 18.00 WIB pada hari berikutnya.
-- Tugas Kurir dikelompokkan berdasarkan `zone_area`, lalu diurutkan menurut
-  prioritas dan batas waktu. Ini hanya pengelompokan kawasan, bukan optimasi
-  rute berbasis GPS. Giliran Kurir tidak dihentikan otomatis pukul 20.00.
-- Pemetaan demo Jababeka I/II/III hanya contoh. Zona tidak ditentukan dari
-  alamat bebas dan nama tersebut bukan batas layanan sebenarnya.
-- Tugas pengantaran baru dapat ditugaskan setelah pesanan siap diantar.
-- Penyelesaian penjemputan dan pengantaran memerlukan foto bukti di penyimpanan
-  privat. Kurir hanya dapat membaca dan memperbarui tugas yang ditugaskan
-  kepadanya.
-
-Demo lokal hanya untuk uji coba; bukan situs pelanggan produksi atau layanan
-penerimaan pesanan publik. Formulir pelanggan harus menggunakan layanan backend
-yang terlindungi dan tidak boleh menulis langsung ke Supabase menggunakan kunci
-publik. Fungsi pembuatan pesanan saat ini hanya dapat digunakan Admin.
-
-## WhatsApp Cloud API
-
-Automatic messages require an opted-in customer, a Meta access token, a phone
-number ID, and approved templates. Configure the values in `.env`:
-
-- `WHATSAPP_STATUS_TEMPLATE_NAME`: approved Indonesian text template with body
-  variables for customer name, order code, and status text.
-- `WHATSAPP_PROOF_TEMPLATE_NAME`: approved Indonesian template with an image
-  header and the same three body variables. Pickup/delivery proof photos use a
-  short-lived signed URL for this header.
-- `WHATSAPP_API_VERSION`, `WHATSAPP_PHONE_NUMBER_ID`, and
-  `WHATSAPP_ACCESS_TOKEN`: from Meta's WhatsApp Cloud API setup.
-
-The code sends a notification after a courier status and any required proof have
-been saved. If Meta rejects the message, the database update remains saved and
-the service raises an explicit notification error for retry.
-
-## Project structure
-
-- `backend/`: Python service and unit tests.
-- `database/schema.sql`: schema for a new Supabase project.
-- `database/migrations/`: migrations for an existing Supabase project.
-- `.github/workflows/`: CI validation and tests.

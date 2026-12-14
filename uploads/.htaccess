@@ -1,0 +1,5 @@
+# Prevent any uploaded file from being executed as PHP or script
+Options -ExecCGI -Indexes
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|phps|cgi|pl|py|jsp|asp|sh)$">
+    Require all denied
+</FilesMatch>
